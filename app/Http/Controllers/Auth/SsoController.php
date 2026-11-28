@@ -55,7 +55,9 @@ class SsoController extends Controller
     public function callback(Request $request): RedirectResponse
     {
         abort_if(! $request->filled('code'), 400, 'Missing authorization code');
-        abort_if($request->state !== session('sso_state'), 403, 'Invalid state');
+        // Both sides must exist: null === null would accept a callback nobody started.
+        $expectedState = (string) session('sso_state');
+        abort_if($expectedState === '' || ! hash_equals($expectedState, (string) $request->query('state')), 403, 'Invalid state');
 
         $tokenResult = $this->curlRequest('POST', config('sso.base_url').'/oauth/token', [
             'grant_type' => 'authorization_code',

@@ -41,7 +41,7 @@ use Inertia\Inertia;
 
 Route::get('/health', function () {
     return response()->json(['status' => 'ok', 'service' => 'malas', 'timestamp' => now()->toIso8601String()]);
-})->name('health')->middleware('throttle:60,1');
+})->name('health')->middleware('throttle:60,1,health');
 
 Route::get('/', function () {
     $user = auth()->user();
@@ -63,7 +63,7 @@ Route::get('/auth/callback', [SsoController::class, 'callback'])->name('sso.call
 // pas login lewat SSO — user yang selalu pakai email nggak dapat update profil otomatis.
 Route::get('/auth/fallback', [SsoFallbackController::class, 'show'])->name('sso.fallback.show');
 Route::post('/auth/fallback', [SsoFallbackController::class, 'send'])
-    ->middleware('throttle:5,10')
+    ->middleware('throttle:5,10,sso-fallback')
     ->name('sso.fallback.send');
 Route::get('/auth/fallback/{token}', [SsoFallbackController::class, 'consume'])->name('sso.fallback.consume');
 Route::middleware('auth')->group(function () {
